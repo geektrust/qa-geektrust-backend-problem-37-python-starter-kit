@@ -1,0 +1,11 @@
+customer_id,order_date,channel,amount,returned
+C1,2025-10-01,web,100,N
+C1,2025-11-01,app,100,N
+C1,2025-12-01,web,100,N
+C1,2025-12-15,web,40,Y
+C2,2025-06-01,web,80,N
+C3,2025-12-30,app,100,Y
+C4,2025-09-01,app,100,N
+C4,2025-12-31,app,300,N
+C5,2025-12-20,web,50,N
+C5,2025-12-20,web,70,N
