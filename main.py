@@ -1,23 +1,16 @@
 import sys
 
-import numpy as np
 import pandas as pd
 
 REFERENCE_DATE = pd.Timestamp("2026-01-01")
 FEE = {"web": 0.0, "app": 0.15}
 
 
-# ---------------------------------------------------------------------------
-# EXISTING PIPELINE (already in production). Read it, but do not change it.
-# ---------------------------------------------------------------------------
+# ---- EXISTING PIPELINE: read it, do not change it --------------------------
 
 def prepare_orders(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy of df with three helper columns added:
-    days_ago     - whole days from order_date to REFERENCE_DATE
-    net_spend    - amount * (1 - fee), fee by channel
-    is_returned  - True where returned == "Y"
-    Returned rows are kept: each feature decides whether to ignore them.
-    """
+    """Copy of df plus: days_ago, net_spend (after fee), is_returned.
+    Returned rows are kept; each feature decides whether to ignore them."""
     orders = df.copy()
     orders["days_ago"] = (REFERENCE_DATE - orders["order_date"].dt.normalize()).dt.days
     orders["net_spend"] = orders["amount"] * (1 - orders["channel"].map(FEE))
@@ -25,14 +18,8 @@ def prepare_orders(df: pd.DataFrame) -> pd.DataFrame:
     return orders
 
 
-# Registry of customer features. A feature is a function that takes the prepared
-# orders and returns a pandas Series indexed by customer_id. The pipeline below
-# reindexes every Series to all customers, so a customer a Series does not
-# mention becomes NaN. Register a feature under its pool name, for example:
-#
-#     def order_count(orders):
-#         return orders[~orders["is_returned"]].groupby("customer_id").size()
-#
+# A feature is a function: prepared orders -> Series indexed by customer_id.
+# Customers missing from the Series become NaN. Register it by feature name:
 #     FEATURES["order_count"] = order_count
 FEATURES = {}
 
@@ -46,14 +33,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-# ---------------------------------------------------------------------------
-# YOUR WORK: add your two feature functions, register them in FEATURES under
-# their pool names, and fill in RATIONALE. Write them below this line.
-# ---------------------------------------------------------------------------
+# ---- YOUR WORK: write your two feature functions below ---------------------
 
-# Pool: avg_order_value, spend_trend, gap_ratio, return_rate, app_share, tenure_days
-#
-# Exactly two entries: feature name -> one line saying why it is predictive of churn.
+# Exactly two entries: feature name -> one line on why it predicts churn.
 RATIONALE = {}
 
 
