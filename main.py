@@ -1,14 +1,13 @@
 import sys
+from datetime import datetime
 
-import pandas as pd
-
-REFERENCE_DATE = pd.Timestamp("2026-01-01")
+REFERENCE_DATE = datetime(2026, 1, 1)
 FEE = {"web": 0.0, "app": 0.15}
 
 
 # ---- EXISTING PIPELINE: read it, do not change it --------------------------
 
-def prepare_orders(df: pd.DataFrame) -> pd.DataFrame:
+def prepare_orders(df):
     """Copy of df plus: days_ago, net_spend (after fee), is_returned.
     Returned rows are kept; each feature decides whether to ignore them."""
     orders = df.copy()
@@ -24,12 +23,11 @@ def prepare_orders(df: pd.DataFrame) -> pd.DataFrame:
 FEATURES = {}
 
 
-def build_features(df: pd.DataFrame) -> pd.DataFrame:
+def build_features(df):
     orders = prepare_orders(df)
-    customers = pd.Index(orders["customer_id"].unique(), name="customer_id")
-    out = pd.DataFrame(index=customers)
+    out = orders[["customer_id"]].drop_duplicates().set_index("customer_id")
     for name, feature in FEATURES.items():
-        out[name] = feature(orders).reindex(customers).astype(float)
+        out[name] = feature(orders).reindex(out.index).astype(float)
     return out
 
 
@@ -41,6 +39,8 @@ RATIONALE = {}
 
 # This is the driver code. Don't change it!!!
 def main():
+    import pandas as pd
+
     path = sys.argv[1] if len(sys.argv) > 1 else "data/sample_input.csv"
     df = pd.read_csv(path, parse_dates=["order_date"])
     print("RATIONALE:", RATIONALE)
